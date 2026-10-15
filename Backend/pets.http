@@ -1,0 +1,5 @@
+GET http://localhost:5243/pets
+
+###
+GET http://localhost:5243/pets/2
+
