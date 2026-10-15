@@ -1,5 +1,25 @@
 GET http://localhost:5243/pets
 
 ###
-GET http://localhost:5243/pets/2
+GET http://localhost:5243/pets/1
 
+###
+POST http://localhost:5243/pets
+Content-Type: application/json
+
+{
+    "name": "Burek",
+    "species": "Dog",
+    "age": 3
+}
+
+###
+PUT http://localhost:5243/pets/4
+Content-Type: application/json
+
+{
+    "shelter_ID": 3
+}
+
+###
+DELETE http://localhost:5243/pets/1

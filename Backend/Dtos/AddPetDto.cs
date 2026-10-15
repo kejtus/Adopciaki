@@ -1,9 +1,12 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Backend.Dtos;
 
 public record AddPetDto(
-    int Shelter_ID,
-    string Name,
-    string Status,
-    string Species,
-    int Age
+    [Required] int Pet_ID,
+    [Required] int Shelter_ID,
+    [Required][StringLength(50)] string Name,
+    [Required] string Status,
+    [Required] string Species,
+    [Required][Range(1, 100)] int Age
 );
