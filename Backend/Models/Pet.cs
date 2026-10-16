@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Backend.Models;
 
 public enum petReservations
@@ -19,14 +21,19 @@ public enum petStatus
 
 public class Pet
 {
-    public int Id { get; set; }
+    public int PetId { get; set; }
 
     public required string Name { get; set; }
 
-    public Shelters? Shelter { get; set; }
-    public int ShelterID { get; set; }
+    public int SpeciesId { get; set; }
+    public required Species Species { get; set; }
+
+    [Range(1, 100)] public int Age { get; set; }
+
 
     public petStatus petStatus { get; set; }
     public petReservations petReservation { get; set; }
     
+    public int ShelterId { get; set; }
+    public Shelters? Shelter { get; set; }
 }

@@ -1,4 +1,7 @@
+using Backend.Data;
 using Backend.Dtos;
+using Backend.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Endpoints;
 
@@ -13,20 +16,28 @@ public static class PetsEndpoints
     new PetsDto(3, 4, "Fani", "Do adopcji", "Yorksire Terrier", 13)
 ];
 
-    public static void MapPetsEndpoints(this WebApplication web)
+    public static async Task MapPetsEndpoints(this WebApplication web)
     {
 
         var zwierzeta = web.MapGroup("/pets");
 
-        // GET           
+        // GET ALL PETS           
 
-        zwierzeta.MapGet("/", () => pets);
-
-        zwierzeta.MapGet("/{id}", (int id) =>
+        zwierzeta.MapGet("/", async (AppDbContext db) =>
         {
-            var q_pet = pets.Find(pets => pets.ID == id);
+            var pets = await db.Pets.ToListAsync();
 
-            return q_pet is null ? Results.NotFound() : Results.Ok(q_pet);
+            return Results.Ok(pets);
+        });
+
+
+        // GET PET BY ID
+
+        zwierzeta.MapGet("/{id}", async (int id, AppDbContext db) =>
+        {
+            var pet = await db.Pets.FindAsync(id);
+
+            return pet is null ? Results.NotFound() : Results.Ok(pet);
         })
             .WithName(AddPetEndpoint);
 
@@ -34,45 +45,71 @@ public static class PetsEndpoints
 
 
         //POST
-        zwierzeta.MapPost("/", (AddPetDto newPet) =>
-        {
-            PetsDto pet = new(
-                pets.Count + 1,
-                newPet.Shelter_ID,
-                newPet.Name,
-                newPet.Status,
-                newPet.Species,
-                newPet.Age
-            );
-            pets.Add(pet);
 
-            return Results.CreatedAtRoute(AddPetEndpoint, new { id = pet.ID }, pets);
+        zwierzeta.MapPost("/", async (AddPetDto newPet, AppDbContext db) =>
+        {
+
+            // ---walidacja---
+            var species = await db.Species.FindAsync(newPet.SpeciesId); // <- species to tabela
+            if (species is null)
+            {
+                return Results.BadRequest("Podany gatunek nie istnieje");
+            }
+
+            var shelter = await db.Shelters.FindAsync(newPet.ShelterId);
+            if (shelter is null)
+            {
+                return Results.BadRequest("Podane schronisko nie istnieje");
+            }
+
+            // sprawdzenie czy w enumie sa podane dane
+            // TryParse - konwertuje wartosc wpisana przez klienta i sprawdza czy istnieje takie cos
+            // (np wpisuje ze stan Healthy i mam enuma petStatus i konwertuje na petStatus.Healthy i sprawdza czy taki jest)
+            // zwraca true jesli tak, false jesli nie
+
+            if (!Enum.TryParse<petStatus>(newPet.Status, true, out var status))
+            {
+                return Results.BadRequest("Nieprawidlowy status zwierzecia");
+            }
+
+            if (Enum.TryParse<petReservations>(newPet.Reservation, true, out var reservation))
+            {
+                return Results.BadRequest("Nieprawidlowy status rezerwacji");
+            }
+            // ---------------
+
+            var pet = new Pet
+            {
+                Name = newPet.Name,
+                SpeciesId = newPet.SpeciesId,
+                Species = species,
+                Age = newPet.Age,
+                petStatus = status,
+                petReservation = reservation,
+                ShelterId = newPet.ShelterId,
+                Shelter = shelter    
+            };
+
+            db.Pets.Add(pet);
+            await db.SaveChangesAsync();
+
+            return Results.CreatedAtRoute(AddPetEndpoint, new { id = pet.PetId }, pet);
         });
+
 
         // PUT
 
-        zwierzeta.MapPut("/{id}", (int id, UpdatePetStatusDto updatedPet) =>
+        zwierzeta.MapPut("/{id}", async (int id, UpdatePetStatusDto updatedPet, AppDbContext db) =>
         {
-            var idx = pets.FindIndex(pet => pet.ID == id);
+            var wantedPet = await db.Pets.FindAsync(id);
 
-            if (idx == -1)
+            if (wantedPet is null)
             {
                 return Results.NotFound();
             }
 
-            var tempPet = pets[idx];
-
-
-            pets[idx] = new PetsDto(
-                tempPet.ID,
-                updatedPet.Shelter_ID,
-                tempPet.Name,
-                updatedPet.Status,
-                tempPet.Species,
-                updatedPet.Age
-            );
-
-            return Results.NoContent();
+            if (!Enum.TryParse<>)
+            
         });
 
         // DELETE 
