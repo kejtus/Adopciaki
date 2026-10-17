@@ -16,5 +16,6 @@ builder.Services.AddValidation();
 var app = builder.Build();
 
 app.MapPetsEndpoints();
+app.MapSpeciesEndpoints();
 
 app.Run();

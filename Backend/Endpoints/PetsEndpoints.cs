@@ -10,13 +10,8 @@ public static class PetsEndpoints
 
     const string AddPetEndpoint = "AddPet";
 
-    private static readonly List<PetsDto> pets = [
-    new PetsDto(1, 3, "Andrzej", "Do adopcji", "Kundelek", 4),
-    new PetsDto(2, 3, "Bubcia", "Adoptowany", "Nerowa", 12),
-    new PetsDto(3, 4, "Fani", "Do adopcji", "Yorksire Terrier", 13)
-];
 
-    public static async Task MapPetsEndpoints(this WebApplication web)
+    public static async void MapPetsEndpoints(this WebApplication web)
     {
 
         var zwierzeta = web.MapGroup("/pets");
@@ -108,15 +103,39 @@ public static class PetsEndpoints
                 return Results.NotFound();
             }
 
-            if (!Enum.TryParse<>)
-            
+            if (!Enum.TryParse<petStatus>(updatedPet.Status, true, out var status))
+            {
+                return Results.BadRequest("Nieprawidlowy status zwierzecia");
+            }
+
+            var shelter = await db.Shelters.FindAsync(updatedPet.ShelterId);
+            if (shelter is null)
+            {
+                return Results.BadRequest("Podane schronisko nie istnieje");
+            }
+
+            wantedPet.ShelterId = updatedPet.ShelterId;
+            wantedPet.Shelter = shelter;
+            wantedPet.Age = updatedPet.Age;
+            wantedPet.petStatus = status;
+
+            await db.SaveChangesAsync();
+            return Results.Ok(wantedPet);
         });
 
         // DELETE 
 
-        zwierzeta.MapDelete("/{id}", (int id) =>
+        zwierzeta.MapDelete("/{id}", async (int id, AppDbContext db) =>
         {
-            pets.RemoveAll(pets => pets.ID == id);
+            var wantedPet = await db.Pets.FindAsync(id);
+
+            if (wantedPet is null)
+            {
+                return Results.NotFound("Nie ma takiego zwierzecia");
+            }
+
+            db.Pets.Remove(wantedPet);
+            await db.SaveChangesAsync();
 
             return Results.NoContent();
         });
