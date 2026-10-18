@@ -17,5 +17,6 @@ var app = builder.Build();
 
 app.MapPetsEndpoints();
 app.MapSpeciesEndpoints();
+app.MapSheltersEndpoints();
 
 app.Run();

@@ -46,6 +46,7 @@ ConnectionStrings__DefaultConnection='Host=localhost;Port=5433;Database=adopciak
 Po uruchomieniu kontenera zastosuj migracje Entity Framework:
 
 ```bash
+dotnet ef migrations add NazwaZmiany
 dotnet ef database update
 ```
 

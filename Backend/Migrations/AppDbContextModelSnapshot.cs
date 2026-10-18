@@ -57,6 +57,37 @@ namespace Backend.Migrations
                     b.ToTable("Pets");
                 });
 
+            modelBuilder.Entity("Backend.Models.ShelterAddress", b =>
+                {
+                    b.Property<int>("ShelterAddressId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShelterAddressId"));
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("PostalCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Street")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("ShelterAddressId");
+
+                    b.ToTable("ShelterAddress");
+                });
+
             modelBuilder.Entity("Backend.Models.Shelters", b =>
                 {
                     b.Property<int>("SheltersId")
@@ -65,11 +96,16 @@ namespace Backend.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("SheltersId"));
 
-                    b.Property<string>("Shelter_name")
+                    b.Property<int>("AddressShelterAddressId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ShelterName")
                         .IsRequired()
                         .HasColumnType("text");
 
                     b.HasKey("SheltersId");
+
+                    b.HasIndex("AddressShelterAddressId");
 
                     b.ToTable("Shelters");
                 });
@@ -94,7 +130,7 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.Pet", b =>
                 {
                     b.HasOne("Backend.Models.Shelters", "Shelter")
-                        .WithMany()
+                        .WithMany("ShelterPets")
                         .HasForeignKey("ShelterId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -108,6 +144,22 @@ namespace Backend.Migrations
                     b.Navigation("Shelter");
 
                     b.Navigation("Species");
+                });
+
+            modelBuilder.Entity("Backend.Models.Shelters", b =>
+                {
+                    b.HasOne("Backend.Models.ShelterAddress", "Address")
+                        .WithMany()
+                        .HasForeignKey("AddressShelterAddressId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Address");
+                });
+
+            modelBuilder.Entity("Backend.Models.Shelters", b =>
+                {
+                    b.Navigation("ShelterPets");
                 });
 #pragma warning restore 612, 618
         }

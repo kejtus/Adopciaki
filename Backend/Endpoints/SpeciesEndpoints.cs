@@ -49,6 +49,7 @@ public static class SpeciesEndpoints
             return Results.CreatedAtRoute(AddSpeciesEndpoint, new { id = species.SpeciesId}, species);
         });
 
+
         //DELETE BY ID
 
         gatunek.MapDelete("/{id}", async (int id, AppDbContext db) =>
