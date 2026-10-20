@@ -57,6 +57,30 @@ namespace Backend.Migrations
                     b.ToTable("Pets");
                 });
 
+            modelBuilder.Entity("Backend.Models.PetTraits", b =>
+                {
+                    b.Property<int>("PetTraitsId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("PetTraitsId"));
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TraitId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("PetTraitsId");
+
+                    b.HasIndex("TraitId");
+
+                    b.HasIndex("PetId", "TraitId")
+                        .IsUnique();
+
+                    b.ToTable("PetTraits");
+                });
+
             modelBuilder.Entity("Backend.Models.ShelterAddress", b =>
                 {
                     b.Property<int>("ShelterAddressId")
@@ -127,6 +151,23 @@ namespace Backend.Migrations
                     b.ToTable("Species");
                 });
 
+            modelBuilder.Entity("Backend.Models.Trait", b =>
+                {
+                    b.Property<int>("TraitId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("TraitId"));
+
+                    b.Property<string>("TraitName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("TraitId");
+
+                    b.ToTable("Traits");
+                });
+
             modelBuilder.Entity("Backend.Models.Pet", b =>
                 {
                     b.HasOne("Backend.Models.Shelters", "Shelter")
@@ -146,6 +187,25 @@ namespace Backend.Migrations
                     b.Navigation("Species");
                 });
 
+            modelBuilder.Entity("Backend.Models.PetTraits", b =>
+                {
+                    b.HasOne("Backend.Models.Pet", "Pet")
+                        .WithMany("PetTraits")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Backend.Models.Trait", "Trait")
+                        .WithMany("PetTraits")
+                        .HasForeignKey("TraitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
+
+                    b.Navigation("Trait");
+                });
+
             modelBuilder.Entity("Backend.Models.Shelters", b =>
                 {
                     b.HasOne("Backend.Models.ShelterAddress", "Address")
@@ -157,9 +217,19 @@ namespace Backend.Migrations
                     b.Navigation("Address");
                 });
 
+            modelBuilder.Entity("Backend.Models.Pet", b =>
+                {
+                    b.Navigation("PetTraits");
+                });
+
             modelBuilder.Entity("Backend.Models.Shelters", b =>
                 {
                     b.Navigation("ShelterPets");
+                });
+
+            modelBuilder.Entity("Backend.Models.Trait", b =>
+                {
+                    b.Navigation("PetTraits");
                 });
 #pragma warning restore 612, 618
         }

@@ -36,4 +36,5 @@ public class Pet
     
     public int ShelterId { get; set; }
     public Shelters? Shelter { get; set; }
+    public ICollection<PetTraits> PetTraits { get; set; } = [];
 }

@@ -41,7 +41,7 @@ public static class PetsEndpoints
 
         //POST
 
-        zwierzeta.MapPost("/", async (AddPetDto newPet, AppDbContext db) =>
+        zwierzeta.MapPost("/", async (AddPetDTO newPet, AppDbContext db) =>
         {
 
             // ---walidacja---
@@ -94,7 +94,7 @@ public static class PetsEndpoints
 
         // PUT
 
-        zwierzeta.MapPut("/{id}", async (int id, UpdatePetStatusDto updatedPet, AppDbContext db) =>
+        zwierzeta.MapPut("/{id}", async (int id, UpdatePetStatusDTO updatedPet, AppDbContext db) =>
         {
             var wantedPet = await db.Pets.FindAsync(id);
 
