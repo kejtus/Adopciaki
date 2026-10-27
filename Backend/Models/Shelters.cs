@@ -1,5 +1,3 @@
-using System.Net.Sockets;
-
 namespace Backend.Models;
 
 public class ShelterAddress
@@ -19,6 +17,8 @@ public class Shelters
     public required string ShelterName { get; set; }
     public required ShelterAddress Address { get; set; }
 
-    public ICollection<Pet>? ShelterPets { get; set; }
+    public int OwnerId { get; set; }
+    public required Owner Owner { get; set; }
+    public ICollection<Pet> ShelterPets { get; set; } = [];
 
 }

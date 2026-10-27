@@ -5,5 +5,6 @@ namespace Backend.Dtos;
 
 public record AddShelterDTO (
     [StringLength(50)] string ShelterName,
-    ShelterAddress Address
+    ShelterAddress Address,
+    int OwnerId
 );
