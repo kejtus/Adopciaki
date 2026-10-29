@@ -1,4 +1,4 @@
-GET http://localhost:5243/pets
+GET http://localhost:5243/user
 
 ###
 GET http://localhost:5243/pets/1

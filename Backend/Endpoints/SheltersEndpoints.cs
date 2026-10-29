@@ -37,16 +37,11 @@ public static class SheltersEndpoints
         // dodawanie sheltersa
         schronisko.MapPost("/", async (AddShelterDTO newShelter, AppDbContext db) =>
         {
-            var owner = await db.Owners.FindAsync(newShelter.OwnerId);
-
-            if (owner is null) return Results.BadRequest("Właściciel nie istnieje");
 
             var schronisko = new Shelters
             {
                 ShelterName = newShelter.ShelterName,
                 Address = newShelter.Address,
-                OwnerId = newShelter.OwnerId,
-                Owner = owner
             };
 
             db.Shelters.Add(schronisko);

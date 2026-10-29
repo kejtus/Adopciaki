@@ -1,7 +1,7 @@
 import logo from './assets/main-screen/Adopciaki-logo (1).png'
 import { Link } from 'react-router-dom'
 import { Route, Routes } from 'react-router-dom'
-import AddShelter from './AddShelter'
+import AddShelter from './Registration'
 
 
 function App() {
@@ -41,7 +41,7 @@ function App() {
           <Link to="/add-shelter" className="flex min-h-[clamp(34px,3.5vw,48px)] w-full items-center gap-3 rounded-2xl border border-[#b18a2f] bg-[#f2cf69] px-[clamp(9px,1.3vw,16px)] text-left text-[clamp(10px,0.85vw,13px)] font-semibold text-[#4f3b16] shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#e6bd51]">
             <i className="fa-solid fa-building-shield w-4 shrink-0 text-center text-[#4f3b16]" />
             <span className="min-w-0 truncate">
-              Rejestracja schroniska
+              Rejestracja
               </span>
           </Link>
 

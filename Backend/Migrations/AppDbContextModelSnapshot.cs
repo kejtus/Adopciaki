@@ -21,25 +21,41 @@ namespace Backend.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("Backend.Models.Owner", b =>
+            modelBuilder.Entity("Backend.Models.AdoptionApplication", b =>
                 {
-                    b.Property<int>("OwnerId")
+                    b.Property<int>("AdoptionApplicationId")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer");
 
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("OwnerId"));
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("AdoptionApplicationId"));
 
-                    b.Property<string>("OwnerName")
+                    b.Property<int>("ApplicationStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Comment")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("OwnerPhoneNumber")
-                        .IsRequired()
-                        .HasColumnType("text");
+                    b.Property<int>("HasChildren")
+                        .HasColumnType("integer");
 
-                    b.HasKey("OwnerId");
+                    b.Property<int>("HasExperience")
+                        .HasColumnType("integer");
 
-                    b.ToTable("Owners");
+                    b.Property<int>("HasPets")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Place")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("AdoptionApplicationId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("AdoptionApplication");
                 });
 
             modelBuilder.Entity("Backend.Models.Pet", b =>
@@ -57,13 +73,13 @@ namespace Backend.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int?>("OwnerId")
-                        .HasColumnType("integer");
-
                     b.Property<int?>("ShelterId")
                         .HasColumnType("integer");
 
                     b.Property<int>("SpeciesId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("UserId")
                         .HasColumnType("integer");
 
                     b.Property<int>("petReservation")
@@ -74,16 +90,13 @@ namespace Backend.Migrations
 
                     b.HasKey("PetId");
 
-                    b.HasIndex("OwnerId");
-
                     b.HasIndex("ShelterId");
 
                     b.HasIndex("SpeciesId");
 
-                    b.ToTable("Pets", t =>
-                        {
-                            t.HasCheckConstraint("CK_Pets_ExactlyOneListingSource", "(\"OwnerId\" IS NOT NULL AND \"ShelterId\" IS NULL) OR (\"OwnerId\" IS NULL AND \"ShelterId\" IS NOT NULL)");
-                        });
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Pets");
                 });
 
             modelBuilder.Entity("Backend.Models.PetTraits", b =>
@@ -152,18 +165,18 @@ namespace Backend.Migrations
                     b.Property<int>("AddressShelterAddressId")
                         .HasColumnType("integer");
 
-                    b.Property<int>("OwnerId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("ShelterName")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("integer");
 
                     b.HasKey("SheltersId");
 
                     b.HasIndex("AddressShelterAddressId");
 
-                    b.HasIndex("OwnerId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("Shelters");
                 });
@@ -202,50 +215,56 @@ namespace Backend.Migrations
                     b.ToTable("Traits");
                 });
 
-            modelBuilder.Entity("Backend.Models.Owner", b =>
+            modelBuilder.Entity("Backend.Models.User", b =>
                 {
-                    b.OwnsOne("Backend.Models.OwnerAddress", "Address", b1 =>
-                        {
-                            b1.Property<int>("OwnerId")
-                                .HasColumnType("integer");
+                    b.Property<int>("UserId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
 
-                            b1.Property<string>("City")
-                                .IsRequired()
-                                .HasColumnType("text");
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("UserId"));
 
-                            b1.Property<double>("Latitude")
-                                .HasColumnType("double precision");
+                    b.Property<string>("ClerkUserId")
+                        .IsRequired()
+                        .HasColumnType("text");
 
-                            b1.Property<double>("Longitude")
-                                .HasColumnType("double precision");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
 
-                            b1.Property<string>("PostalCode")
-                                .IsRequired()
-                                .HasColumnType("text");
+                    b.Property<string>("OrganizationName")
+                        .HasColumnType("text");
 
-                            b1.Property<string>("Street")
-                                .IsRequired()
-                                .HasColumnType("text");
+                    b.Property<int>("Role")
+                        .HasColumnType("integer");
 
-                            b1.HasKey("OwnerId");
+                    b.Property<string>("TaxId")
+                        .HasColumnType("text");
 
-                            b1.ToTable("Owners");
+                    b.Property<string>("UserEmail")
+                        .IsRequired()
+                        .HasColumnType("text");
 
-                            b1.WithOwner()
-                                .HasForeignKey("OwnerId");
-                        });
+                    b.Property<string>("UserNumber")
+                        .IsRequired()
+                        .HasColumnType("text");
 
-                    b.Navigation("Address")
-                        .IsRequired();
+                    b.Property<int>("VerificationStatus")
+                        .HasColumnType("integer");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("User");
+                });
+
+            modelBuilder.Entity("Backend.Models.AdoptionApplication", b =>
+                {
+                    b.HasOne("Backend.Models.User", null)
+                        .WithMany("Applications")
+                        .HasForeignKey("UserId");
                 });
 
             modelBuilder.Entity("Backend.Models.Pet", b =>
                 {
-                    b.HasOne("Backend.Models.Owner", "Owner")
-                        .WithMany("ListedPets")
-                        .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
                     b.HasOne("Backend.Models.Shelters", "Shelter")
                         .WithMany("ShelterPets")
                         .HasForeignKey("ShelterId")
@@ -257,7 +276,9 @@ namespace Backend.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Owner");
+                    b.HasOne("Backend.Models.User", null)
+                        .WithMany("PetsForAdoption")
+                        .HasForeignKey("UserId");
 
                     b.Navigation("Shelter");
 
@@ -291,22 +312,51 @@ namespace Backend.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Backend.Models.Owner", "Owner")
+                    b.HasOne("Backend.Models.User", "User")
                         .WithMany("Shelters")
-                        .HasForeignKey("OwnerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Address");
 
-                    b.Navigation("Owner");
+                    b.Navigation("User");
                 });
 
-            modelBuilder.Entity("Backend.Models.Owner", b =>
+            modelBuilder.Entity("Backend.Models.User", b =>
                 {
-                    b.Navigation("ListedPets");
+                    b.OwnsOne("Backend.Models.UserAddress", "Address", b1 =>
+                        {
+                            b1.Property<int>("UserId")
+                                .HasColumnType("integer");
 
-                    b.Navigation("Shelters");
+                            b1.Property<string>("City")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision");
+
+                            b1.Property<string>("PostalCode")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.Property<string>("Street")
+                                .IsRequired()
+                                .HasColumnType("text");
+
+                            b1.HasKey("UserId");
+
+                            b1.ToTable("UserAddresses", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("UserId");
+                        });
+
+                    b.Navigation("Address")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Backend.Models.Pet", b =>
@@ -322,6 +372,15 @@ namespace Backend.Migrations
             modelBuilder.Entity("Backend.Models.Trait", b =>
                 {
                     b.Navigation("PetTraits");
+                });
+
+            modelBuilder.Entity("Backend.Models.User", b =>
+                {
+                    b.Navigation("Applications");
+
+                    b.Navigation("PetsForAdoption");
+
+                    b.Navigation("Shelters");
                 });
 #pragma warning restore 612, 618
         }

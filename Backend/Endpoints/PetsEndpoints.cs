@@ -8,10 +8,10 @@ namespace Backend.Endpoints;
 public static class PetsEndpoints
 {
 
-    const string AddPetEndpoint = "AddPet";
+    const string GetPetEndpoint = "GetPet";
 
 
-    public static async void MapPetsEndpoints(this WebApplication web)
+    public static void MapPetsEndpoints(this WebApplication web)
     {
 
         var zwierzeta = web.MapGroup("/pets");
@@ -34,7 +34,7 @@ public static class PetsEndpoints
 
             return pet is null ? Results.NotFound() : Results.Ok(pet);
         })
-            .WithName(AddPetEndpoint);
+            .WithName(GetPetEndpoint);
 
         //Kocham Kasie<3
 
@@ -67,7 +67,7 @@ public static class PetsEndpoints
                 return Results.BadRequest("Nieprawidlowy status zwierzecia");
             }
 
-            if (Enum.TryParse<petReservations>(newPet.Reservation, true, out var reservation))
+            if (!Enum.TryParse<petReservations>(newPet.Reservation, true, out var reservation))
             {
                 return Results.BadRequest("Nieprawidlowy status rezerwacji");
             }
@@ -88,7 +88,7 @@ public static class PetsEndpoints
             db.Pets.Add(pet);
             await db.SaveChangesAsync();
 
-            return Results.CreatedAtRoute(AddPetEndpoint, new { id = pet.PetId }, pet);
+            return Results.CreatedAtRoute(GetPetEndpoint, new { id = pet.PetId }, pet);
         });
 
 

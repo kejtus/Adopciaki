@@ -34,8 +34,6 @@ public class Pet
     public petStatus petStatus { get; set; }
     public petReservations petReservation { get; set; }
     
-    public int? OwnerId { get; set; }
-    public Owner? Owner { get; set; }
 
     public int? ShelterId { get; set; }
     public Shelters? Shelter { get; set; }
