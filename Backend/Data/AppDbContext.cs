@@ -56,5 +56,9 @@ public class AppDbContext : DbContext
             .HasForeignKey(shelter => shelter.UserId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<User>()
+            .HasIndex(user => user.ClerkUserId)
+            .IsUnique();
     }
 }

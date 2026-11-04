@@ -2,6 +2,8 @@ import logo from './assets/main-screen/Adopciaki-logo (1).png'
 import { Link } from 'react-router-dom'
 import { Route, Routes } from 'react-router-dom'
 import AddShelter from './Registration'
+import SignUpPage from './SighUp'
+import { Show, SignIn, UserButton } from '@clerk/react'
 
 
 function App() {
@@ -65,10 +67,41 @@ function App() {
             type="text"
             placeholder="Szukaj..."
           />
+          <div className="ml-auto flex items-center gap-4">
+            <Show when="signed-out">
+              <Link to="/sign-in" className="text-sm font-semibold text-[#6671a8] hover:text-[#4f5b96]">
+                Zaloguj się
+              </Link>
+              <Link to="/sign-up" className="rounded-xl bg-[#f2cf69] px-3 py-2 text-sm font-semibold text-[#4f3b16] hover:bg-[#e6bd51]">
+                Załóż konto
+              </Link>
+            </Show>
+            <Show when="signed-in">
+              <UserButton />
+            </Show>
+          </div>
         </div>
 
         <Routes>
           <Route path="/add-shelter" element={<AddShelter />} />
+          <Route
+            path="/sign-in"
+            element={
+              <div className="flex w-full justify-center px-4 py-12">
+                <SignIn
+                  routing="path"
+                  path="/sign-in"
+                  appearance={{
+                    elements: {
+                      rootBox: 'w-full max-w-[1000px]',
+                      card: 'w-full',
+                    },
+                  }}
+                />
+              </div>
+            }
+          />
+          <Route path="/sign-up" element={<SignUpPage />} />
           <Route path="*" element={<div className="relative isolate mt-[18px] min-h-[calc(100svh-120px)] overflow-hidden rounded-[28px] bg-[#e3e8fa] shadow-[0_4px_12px_rgba(80,90,120,0.08)]">
           <div className="absolute inset-x-0 top-0 z-0 aspect-[2/1] bg-[url('./assets/main-screen/tlo2.png')] bg-[length:100%_auto] bg-[position:center_top] bg-no-repeat" />
           <div className="absolute inset-x-0 top-0 z-10 aspect-[2/1] bg-[linear-gradient(to_bottom,rgba(227,232,250,0)_60%,rgba(227,232,250,0.25)_74%,rgba(227,232,250,0.7)_90%,#e3e8fa_100%)]" />

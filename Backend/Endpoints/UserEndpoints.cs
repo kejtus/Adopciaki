@@ -41,11 +41,15 @@ public static class UserEndpoints
 
         //POST
 
-        user.MapPost("/", async (AddUserDTO newUser, AppDbContext db) =>
+        user.MapPost("/", async (AddUserDTO newUser, AppDbContext db, HttpContext httpContext) =>
         {
 
-            var user = new User
+            var clerkUserId = httpContext.User.FindFirst("sub")?.Value;
+            if (clerkUserId is null) return Results.Unauthorized();
+
+            var userEntity = new User
             {
+                ClerkUserId = clerkUserId,
                 Name = newUser.Name,
                 UserEmail = newUser.UserEmail,
                 UserNumber = newUser.UserNumber,
@@ -56,10 +60,10 @@ public static class UserEndpoints
                 TaxId = newUser.TaxId   
             };
 
-            db.User.Add(user);
+            db.User.Add(userEntity);
             await db.SaveChangesAsync();
 
-            return Results.CreatedAtRoute(AddUserEndpoints, new { id = user.UserId }, user);
+            return Results.CreatedAtRoute(AddUserEndpoints, new { id = userEntity.UserId }, userEntity);
         });
 
 

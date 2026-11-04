@@ -253,6 +253,9 @@ namespace Backend.Migrations
 
                     b.HasKey("UserId");
 
+                    b.HasIndex("ClerkUserId")
+                        .IsUnique();
+
                     b.ToTable("User");
                 });
 
