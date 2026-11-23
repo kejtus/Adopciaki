@@ -207,6 +207,37 @@ namespace Backend.Migrations
                     b.ToTable("ShelterAddress");
                 });
 
+            modelBuilder.Entity("Backend.Models.ShelterNeed", b =>
+                {
+                    b.Property<int>("ShelterNeedId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("ShelterNeedId"));
+
+                    b.Property<int>("Category")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int?>("DonorId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ShelterId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ShelterNeedId");
+
+                    b.HasIndex("DonorId");
+
+                    b.HasIndex("ShelterId");
+
+                    b.ToTable("ShelterNeeds");
+                });
+
             modelBuilder.Entity("Backend.Models.Shelters", b =>
                 {
                     b.Property<int>("SheltersId")
@@ -392,6 +423,22 @@ namespace Backend.Migrations
                     b.Navigation("Pet");
 
                     b.Navigation("Trait");
+                });
+
+            modelBuilder.Entity("Backend.Models.ShelterNeed", b =>
+                {
+                    b.HasOne("Backend.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("DonorId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Backend.Models.Shelters", "Shelter")
+                        .WithMany()
+                        .HasForeignKey("ShelterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Shelter");
                 });
 
             modelBuilder.Entity("Backend.Models.Shelters", b =>

@@ -78,6 +78,7 @@ app.UseAuthorization();
 app.MapPetsEndpoints();
 app.MapSpeciesEndpoints();
 app.MapSheltersEndpoints();
+app.MapShelterNeedsEndpoints();
 app.MapTraitsEndpoints();
 app.MapUserEndpoints();
 

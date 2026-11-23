@@ -18,13 +18,19 @@ public class AppDbContext : DbContext
     public DbSet<PetReservation> PetReservations => Set<PetReservation>();
     public DbSet<Species> Species => Set<Species>();
     public DbSet<Shelters> Shelters => Set<Shelters>();
+    public DbSet<ShelterNeed> ShelterNeeds => Set<ShelterNeed>();
     public DbSet<Trait> Traits => Set<Trait>();
     public DbSet<PetTraits> PetTraits => Set<PetTraits>();
     public DbSet<User> User => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        
+        modelBuilder.Entity<ShelterNeed>(need =>
+        {
+            need.Property(item => item.Description).HasMaxLength(300);
+            need.HasOne(item => item.Shelter).WithMany().HasForeignKey(item => item.ShelterId);
+            need.HasOne<User>().WithMany().HasForeignKey(item => item.DonorId).OnDelete(DeleteBehavior.SetNull);
+        });
 
         modelBuilder.Entity<PetPhoto>()
             .HasOne<Pet>()

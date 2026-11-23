@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ShelterForm } from './Registration'
+import ShelterNeeds from './ShelterNeeds'
 import Reservations from './Reservations'
 import { buttonClass, fieldClass, outlineButton } from './formStyles'
 import { apiUrl, errorMessage, healthStatuses, request } from './dashboardApi'
@@ -301,6 +302,7 @@ function ShelterDetails({ id, profile, getToken }: { id: string; profile?: Profi
 						</div>
 					</>}
 				</section>}
+				<ShelterNeeds key={profile?.userId} shelter={shelter} profile={profile} canManage={canManage} getToken={getToken} />
 				<PetSection title="Zwierzęta schroniska" shelterId={shelter.sheltersId} getToken={canManage ? getToken : undefined} />
 			</>}
 		</section>
