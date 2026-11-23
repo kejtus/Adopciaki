@@ -9,5 +9,5 @@ public record AddPetDTO(
     [Required][Range(1, 100)] int Age,
     [Required] string Status,
     [Required] string Reservation,
-    [Required] int ShelterId
+    int? ShelterId
 );

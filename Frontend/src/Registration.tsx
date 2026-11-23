@@ -1,90 +1,73 @@
 import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { errorMessage, request } from './dashboardApi'
+import type { Address, GetToken, Shelter } from './dashboardApi'
+import { buttonClass, fieldClass, labelClass } from './formStyles'
 
-type ShelterForm = {
-	ShelterName: string
-	Street: string
-	City: string
-	PostalCode: string
-}
+type AddressFieldsValue = Pick<Address, 'street' | 'city' | 'postalCode'>
 
-const initialForm: ShelterForm = {
-	ShelterName: '',
-	Street: '',
-	City: '',
-	PostalCode: '',
-}
-
-function Registration() {
-	const [form, setForm] = useState(initialForm)
-
-	const updateField = (field: keyof ShelterForm, value: string) => {
-		setForm((currentForm) => ({ ...currentForm, [field]: value }))
-	}
-
+export function AddressFields<T extends AddressFieldsValue>({ address, onChange, section }: {
+	address: T
+	onChange: (address: T) => void
+	section: string
+}) {
 	return (
-		<div className="mt-[18px] min-h-[calc(100svh-120px)] rounded-[28px] bg-[#e3e8fa] p-[clamp(24px,5vw,64px)] text-[#6671a8] shadow-[0_4px_12px_rgba(80,90,120,0.08)]">
-			<div className="mx-auto w-full max-w-[760px]">
-				<div className="mb-8">
-					<p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#b18a2f]">Dla opiekunów zwierząt</p>
-					<h1 className="mt-2 text-3xl font-bold text-[#4f5b96]">Rejestracja schroniska</h1>
-					<p className="mt-3 max-w-[580px] text-[#6671a8]">Dodaj podstawowe informacje o schronisku.</p>
-				</div>
-
-				<form className="grid gap-5 rounded-[24px] bg-white/75 p-[clamp(20px,4vw,36px)] shadow-[0_10px_28px_rgba(80,90,120,0.12)]">
-					<label className="grid gap-2 text-sm font-semibold text-[#4f5b96]">
-						Nazwa schroniska
-						<input
-							value={form.ShelterName}
-							onChange={(event) => updateField('ShelterName', event.target.value)}
-							className="min-h-12 rounded-xl border border-[#c6cce3] bg-white px-4 font-normal outline-none transition focus:border-[#6671a8] focus:ring-2 focus:ring-[#6671a8]/20"
-							placeholder="np. Schronisko Azyl"
-							required
-						/>
-					</label>
-
-					<div className="grid gap-5 md:grid-cols-2">
-						<label className="grid gap-2 text-sm font-semibold text-[#4f5b96]">
-							Ulica i numer
-							<input
-								value={form.Street}
-								onChange={(event) => updateField('Street', event.target.value)}
-								className="min-h-12 rounded-xl border border-[#c6cce3] bg-white px-4 font-normal outline-none transition focus:border-[#6671a8] focus:ring-2 focus:ring-[#6671a8]/20"
-								placeholder="np. Leśna 5"
-								required
-							/>
-						</label>
-						<label className="grid gap-2 text-sm font-semibold text-[#4f5b96]">
-							Miasto
-							<input
-								value={form.City}
-								onChange={(event) => updateField('City', event.target.value)}
-								className="min-h-12 rounded-xl border border-[#c6cce3] bg-white px-4 font-normal outline-none transition focus:border-[#6671a8] focus:ring-2 focus:ring-[#6671a8]/20"
-								placeholder="np. Kraków"
-								required
-							/>
-						</label>
-					</div>
-
-					<div>
-						<label className="grid gap-2 text-sm font-semibold text-[#4f5b96]">
-							Kod pocztowy
-							<input
-								value={form.PostalCode}
-								onChange={(event) => updateField('PostalCode', event.target.value)}
-								className="min-h-12 rounded-xl border border-[#c6cce3] bg-white px-4 font-normal outline-none transition focus:border-[#6671a8] focus:ring-2 focus:ring-[#6671a8]/20"
-								placeholder="00-000"
-								required
-							/>
-						</label>
-					</div>
-
-					<button type="button" className="mt-2 min-h-12 rounded-xl bg-[#6671a8] px-5 font-semibold text-white transition hover:bg-[#59649a]">
-						Przejdź dalej
-					</button>
-				</form>
-			</div>
+		<div className="grid gap-4 sm:grid-cols-[2fr_1fr_2fr]">
+			{([
+				['street', 'Ulica i numer', 'street-address'],
+				['postalCode', 'Kod pocztowy', 'postal-code'],
+				['city', 'Miejscowość', 'address-level2'],
+			] as const).map(([field, label, autocomplete]) => (
+				<label key={field} className={labelClass}>{label}
+					<input className={fieldClass} value={address[field]} onChange={event => onChange({ ...address, [field]: event.target.value })}
+						autoComplete={`section-${section} ${autocomplete}`} required />
+				</label>
+			))}
 		</div>
 	)
 }
 
-export default Registration
+export function ShelterForm({ shelter, getToken, onSaved }: {
+	shelter: Shelter
+	getToken: GetToken
+	onSaved: (shelter: Shelter) => void
+}) {
+	const [name, setName] = useState(shelter.shelterName)
+	const [address, setAddress] = useState(shelter.address)
+	const [pending, setPending] = useState(false)
+	const [error, setError] = useState('')
+	const [saved, setSaved] = useState(false)
+
+	async function submit(event: FormEvent<HTMLFormElement>) {
+		event.preventDefault()
+		setPending(true)
+		setError('')
+		setSaved(false)
+		try {
+			const updated = await request<Shelter>(`/shelter/${shelter.sheltersId}`, {
+				method: 'PUT',
+				body: JSON.stringify({ shelterName: name.trim(), address }),
+			}, getToken)
+			onSaved(updated)
+			setSaved(true)
+		} catch (error) {
+			setError(errorMessage(error))
+		} finally {
+			setPending(false)
+		}
+	}
+
+	return (
+		<form onSubmit={submit} className="grid gap-4">
+			<label className={labelClass}>Nazwa schroniska
+				<input className={fieldClass} value={name} onChange={event => { setName(event.target.value); setSaved(false) }} maxLength={50} required />
+			</label>
+			<AddressFields address={address} onChange={address => { setAddress(address); setSaved(false) }} section="shelter" />
+			{saved && <p role="status" className="text-[#38624a]">Dane schroniska zostały zapisane.</p>}
+			{error && <p role="alert" className="text-red-700">{error}</p>}
+			<button className={`${buttonClass} justify-self-start`} disabled={pending}>
+				{pending ? 'Zapisywanie…' : 'Zapisz dane schroniska'}
+			</button>
+		</form>
+	)
+}

@@ -14,6 +14,8 @@ public class AppDbContext : DbContext
     }
 
     public DbSet<Pet> Pets => Set<Pet>();
+    public DbSet<PetPhoto> PetPhotos => Set<PetPhoto>();
+    public DbSet<PetReservation> PetReservations => Set<PetReservation>();
     public DbSet<Species> Species => Set<Species>();
     public DbSet<Shelters> Shelters => Set<Shelters>();
     public DbSet<Trait> Traits => Set<Trait>();
@@ -23,6 +25,29 @@ public class AppDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         
+
+        modelBuilder.Entity<PetPhoto>()
+            .HasOne<Pet>()
+            .WithMany()
+            .HasForeignKey(photo => photo.PetId);
+
+        modelBuilder.Entity<PetPhoto>()
+            .HasIndex(photo => new { photo.PetId, photo.Slot })
+            .IsUnique();
+
+        modelBuilder.Entity<PetReservation>(reservation =>
+        {
+            reservation.HasKey(item => item.PetId);
+            reservation.HasOne(item => item.Pet).WithOne()
+                .HasForeignKey<PetReservation>(item => item.PetId);
+            reservation.HasOne(item => item.Requester).WithMany()
+                .HasForeignKey(item => item.RequesterId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<User>()
+            .HasMany(user => user.PetsForAdoption)
+            .WithOne()
+            .HasForeignKey(pet => pet.UserId);
 
         modelBuilder.Entity<Shelters>()
             .HasMany(shelter => shelter.ShelterPets)

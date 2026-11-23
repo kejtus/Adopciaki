@@ -1,12 +1,46 @@
 import logo from './assets/main-screen/Adopciaki-logo (1).png'
-import { Link } from 'react-router-dom'
-import { Route, Routes } from 'react-router-dom'
-import AddShelter from './Registration'
+import { useEffect, useState } from 'react'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import SignUpPage from './SighUp'
-import { Show, SignIn, UserButton } from '@clerk/react'
-
+import { Show, useAuth, UserButton } from '@clerk/react'
+import SignInPage from './SignIn'
+import PetProfile from './PetProfile'
+import Dashboard, { PetDirectory, ShelterDirectory, ShelterPage } from './Dashboard'
+import { errorMessage, request } from './dashboardApi'
+import type { Profile } from './dashboardApi'
 
 function App() {
+  const { getToken, sessionId } = useAuth()
+  const { pathname } = useLocation()
+  const [account, setAccount] = useState<{ sessionId: string; profile?: Profile; error?: string }>()
+  const currentAccount = account?.sessionId === sessionId ? account : undefined
+  const profile = currentAccount?.profile
+
+  useEffect(() => {
+    if (!sessionId || pathname === '/sign-up') return
+
+    const controller = new AbortController()
+    request<Profile>('/user/me', { signal: controller.signal }, getToken)
+      .then(profile => {
+        if (!controller.signal.aborted) setAccount({ sessionId, profile })
+      })
+      .catch(error => {
+        if (!controller.signal.aborted) setAccount({ sessionId, error: errorMessage(error) })
+      })
+    return () => controller.abort()
+  }, [getToken, pathname, sessionId])
+
+  const accountNotice = (
+    <div className="mt-5 rounded-[28px] bg-[#e3e8fa] p-6 text-[#364277]">
+      {currentAccount?.error ? (
+        <>
+          <p role="alert">{currentAccount.error}</p>
+          <Link className="mt-2 inline-block underline" to="/sign-up">Uzupełnij profil</Link>
+        </>
+      ) : <p>Wczytywanie profilu…</p>}
+    </div>
+  )
+
   return (
     <main className="flex min-h-svh gap-[18px] bg-[#f2f4fa] px-0 py-[10px]">
       <aside className="relative flex h-[calc(100svh-20px)] basis-[clamp(230px,25vw,380px)] shrink-0 flex-col rounded-r-[26px] bg-[#e3e8fa] shadow-[0_4px_14px_rgba(0,0,0,0.12)] transition-[width] duration-300 max-[800px]:hidden">
@@ -20,7 +54,7 @@ function App() {
         </div>
         <nav className="mx-auto mt-[clamp(24px,4vw,44px)] flex w-[70%] flex-col gap-[clamp(8px,1.5vw,16px)]">
 
-          <Link to="/app" className="flex min-h-[clamp(34px,3.5vw,48px)] w-full items-center gap-3 rounded-2xl bg-[#6671a8] px-[clamp(9px,1.3vw,16px)] text-left text-[clamp(10px,0.85vw,13px)] font-semibold text-white shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#59649a]">
+          <Link to="/" className="flex min-h-[clamp(34px,3.5vw,48px)] w-full items-center gap-3 rounded-2xl bg-[#6671a8] px-[clamp(9px,1.3vw,16px)] text-left text-[clamp(10px,0.85vw,13px)] font-semibold text-white shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#59649a]">
             <i className="fa-solid fa-house w-4 shrink-0 text-center text-[#f2cf69]" />
             <span className="min-w-0 truncate">Strona główna</span>
           </Link>
@@ -30,28 +64,15 @@ function App() {
             <span className="min-w-0 truncate">Dopasuj zwierzaka</span>
           </button>
 
-          <button className="flex min-h-[clamp(34px,3.5vw,48px)] w-full items-center gap-3 rounded-2xl bg-[#e3e8fa] px-[clamp(9px,1.3vw,16px)] text-left text-[clamp(10px,0.85vw,13px)] font-semibold text-[#6671a8] shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#d7ddf2]">
-            <i className="fa-solid fa-hand-holding-heart w-4 shrink-0 text-center text-[#b18a2f]" />
-            <span className="min-w-0 truncate">Wsparcie schronisk</span>
-          </button>
-
-          <button className="flex min-h-[clamp(34px,3.5vw,48px)] w-full items-center gap-3 rounded-2xl bg-[#6671a8] px-[clamp(9px,1.3vw,16px)] text-left text-[clamp(10px,0.85vw,13px)] font-semibold text-white shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#59649a]">
-            <i className="fa-solid fa-dog w-4 shrink-0 text-center text-[#f2cf69]" />
-            <span className="min-w-0 truncate">Do adopcji</span>
-          </button>
-
-          <Link to="/add-shelter" className="flex min-h-[clamp(34px,3.5vw,48px)] w-full items-center gap-3 rounded-2xl border border-[#b18a2f] bg-[#f2cf69] px-[clamp(9px,1.3vw,16px)] text-left text-[clamp(10px,0.85vw,13px)] font-semibold text-[#4f3b16] shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#e6bd51]">
-            <i className="fa-solid fa-building-shield w-4 shrink-0 text-center text-[#4f3b16]" />
-            <span className="min-w-0 truncate">
-              Rejestracja
-              </span>
+          <Link to="/shelters" className="flex min-h-11 items-center gap-3 rounded-2xl bg-[#e3e8fa] px-4 text-sm font-semibold text-[#4f5b96] shadow-md hover:bg-[#d7ddf2]">
+            <i className="fa-solid fa-hand-holding-heart w-4 text-center text-[#b18a2f]" />
+            Schroniska
           </Link>
 
-          <button className="flex min-h-[clamp(34px,3.5vw,48px)] w-full items-center gap-3 rounded-2xl bg-[#e3e8fa] px-[clamp(9px,1.3vw,16px)] text-left text-[clamp(10px,0.85vw,13px)] font-semibold text-[#6671a8] shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#d7ddf2]">
-            <i className="fa-solid fa-bullhorn w-4 shrink-0 text-center text-[#b18a2f]" aria-hidden="true" />
-            <span className="min-w-0 truncate">Dodaj ogłoszenie</span>
-          </button>
-
+          <Link to="/pets" className="flex min-h-11 items-center gap-3 rounded-2xl bg-[#6671a8] px-4 text-sm font-semibold text-white shadow-md hover:bg-[#59649a]">
+            <i className="fa-solid fa-dog w-4 text-center text-[#f2cf69]" />
+            Do adopcji
+          </Link>
           <button className="mt-2 flex min-h-[clamp(34px,3.5vw,48px)] w-full items-center gap-3 rounded-2xl bg-[#6671a8] px-[clamp(9px,1.3vw,16px)] text-left text-[clamp(10px,0.85vw,13px)] font-semibold text-white shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#59649a]">
             <i className="fa-solid fa-circle-info w-4 shrink-0 text-center text-[#f2cf69]" />
             <span className="min-w-0 truncate">Informacje</span>
@@ -77,32 +98,26 @@ function App() {
               </Link>
             </Show>
             <Show when="signed-in">
+              <Link to="/" className="text-sm font-semibold text-[#4f5b96]">Mój panel</Link>
               <UserButton />
             </Show>
           </div>
         </div>
 
+        <nav aria-label="Katalog adopcyjny" className="mt-3 flex gap-4 px-4 text-sm font-semibold text-[#4f5b96] min-[801px]:hidden">
+          <Link to="/shelters">Schroniska</Link>
+          <Link to="/pets">Do adopcji</Link>
+        </nav>
+
         <Routes>
-          <Route path="/add-shelter" element={<AddShelter />} />
-          <Route
-            path="/sign-in"
-            element={
-              <div className="flex w-full justify-center px-4 py-12">
-                <SignIn
-                  routing="path"
-                  path="/sign-in"
-                  appearance={{
-                    elements: {
-                      rootBox: 'w-full max-w-[1000px]',
-                      card: 'w-full',
-                    },
-                  }}
-                />
-              </div>
-            }
-          />
+          <Route path="/add-shelter" element={<Navigate to="/" replace />} />
+          <Route path="/shelters" element={<ShelterDirectory />} />
+          <Route path="/shelters/:id" element={<ShelterPage profile={profile} getToken={getToken} />} />
+          <Route path="/pets" element={<PetDirectory />} />
+          <Route path="/pets/:id" element={<PetProfile profile={profile} getToken={getToken} />} />
+          <Route path="/sign-in" element={<SignInPage />} />
           <Route path="/sign-up" element={<SignUpPage />} />
-          <Route path="*" element={<div className="relative isolate mt-[18px] min-h-[calc(100svh-120px)] overflow-hidden rounded-[28px] bg-[#e3e8fa] shadow-[0_4px_12px_rgba(80,90,120,0.08)]">
+          <Route path="*" element={sessionId ? (profile ? <Dashboard profile={profile} getToken={getToken} /> : accountNotice) : <div className="relative isolate mt-[18px] min-h-[calc(100svh-120px)] overflow-hidden rounded-[28px] bg-[#e3e8fa] shadow-[0_4px_12px_rgba(80,90,120,0.08)]">
           <div className="absolute inset-x-0 top-0 z-0 aspect-[2/1] bg-[url('./assets/main-screen/tlo2.png')] bg-[length:100%_auto] bg-[position:center_top] bg-no-repeat" />
           <div className="absolute inset-x-0 top-0 z-10 aspect-[2/1] bg-[linear-gradient(to_bottom,rgba(227,232,250,0)_60%,rgba(227,232,250,0.25)_74%,rgba(227,232,250,0.7)_90%,#e3e8fa_100%)]" />
           <div className="absolute left-1/2 top-[clamp(65px,18vw,420px)] z-20 flex -translate-x-1/2 flex-wrap justify-center gap-[clamp(8px,1.5vw,16px)]">
@@ -111,10 +126,10 @@ function App() {
               Dopasuj zwierzaka
             </button>
 
-            <button className="flex min-h-[clamp(34px,3.5vw,48px)] w-[clamp(120px,14vw,210px)] items-center justify-center rounded-2xl border border-[#b18a2f] bg-[#f2cf69] px-[clamp(8px,1.1vw,14px)] text-center text-[clamp(10px,0.85vw,13px)] font-semibold leading-tight text-[#4f3b16] shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#e6bd51]">
+            <Link to="/pets" className="flex min-h-[clamp(34px,3.5vw,48px)] w-[clamp(120px,14vw,210px)] items-center justify-center rounded-2xl border border-[#b18a2f] bg-[#f2cf69] px-[clamp(8px,1.1vw,14px)] text-center text-[clamp(10px,0.85vw,13px)] font-semibold leading-tight text-[#4f3b16] shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#e6bd51]">
               <i className="fa-solid fa-dog mr-2 shrink-0" />
               Przeglądaj zwierzaki
-            </button>
+            </Link>
           </div>
           </div>} />
         </Routes>

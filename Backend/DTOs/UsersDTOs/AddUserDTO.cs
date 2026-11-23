@@ -11,5 +11,11 @@ public record AddUserDTO(
     UserRole Role,
     VerificationStatus VerificationStatus,
     string? OrganizationName,
-    string? TaxId
+    string? TaxId,
+    RegisterShelterAddressDTO? ShelterAddress
+);
+public record RegisterShelterAddressDTO(
+    string Street,
+    string City,
+    string PostalCode
 );

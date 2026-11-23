@@ -25,6 +25,8 @@ public class Pet
 
     public required string Name { get; set; }
 
+    [MaxLength(2000)] public string? Description { get; set; }
+
     public int SpeciesId { get; set; }
     public required Species Species { get; set; }
 
@@ -35,6 +37,7 @@ public class Pet
     public petReservations petReservation { get; set; }
     
 
+    public int? UserId { get; set; }
     public int? ShelterId { get; set; }
     public Shelters? Shelter { get; set; }
     public ICollection<PetTraits> PetTraits { get; set; } = [];

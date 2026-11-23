@@ -17,6 +17,9 @@ public class Shelters
     public required string ShelterName { get; set; }
     public required ShelterAddress Address { get; set; }
 
+    public byte[]? Logo { get; set; }
+    public string? LogoContentType { get; set; }
+
     public int? UserId { get; set; }
     public User? User { get; set; }
 
