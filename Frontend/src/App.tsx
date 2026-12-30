@@ -5,12 +5,12 @@ import SignUpPage from './SighUp'
 import { Show, useAuth, UserButton } from '@clerk/react'
 import SignInPage from './SignIn'
 import PetProfile from './PetProfile'
-import Dashboard, { PetDirectory, ShelterDirectory, ShelterPage } from './Dashboard'
+import Dashboard, { PetDirectory, ShelterDirectory, ShelterPage, UrgentPets } from './Dashboard'
 import { errorMessage, request } from './dashboardApi'
 import type { Profile } from './dashboardApi'
 
 function App() {
-  const { getToken, sessionId } = useAuth()
+  const { getToken, isLoaded, sessionId } = useAuth()
   const { pathname } = useLocation()
   const [account, setAccount] = useState<{ sessionId: string; profile?: Profile; error?: string }>()
   const currentAccount = account?.sessionId === sessionId ? account : undefined
@@ -98,29 +98,31 @@ function App() {
               </Link>
             </Show>
             <Show when="signed-in">
-              <Link to="/" className="text-sm font-semibold text-[#4f5b96]">Mój panel</Link>
+              <Link to="/panel" className="text-sm font-semibold text-[#4f5b96]">Mój panel</Link>
               <UserButton />
             </Show>
           </div>
         </div>
 
         <nav aria-label="Katalog adopcyjny" className="mt-3 flex gap-4 px-4 text-sm font-semibold text-[#4f5b96] min-[801px]:hidden">
+          <Link to="/">Strona główna</Link>
           <Link to="/shelters">Schroniska</Link>
           <Link to="/pets">Do adopcji</Link>
         </nav>
 
         <Routes>
-          <Route path="/add-shelter" element={<Navigate to="/" replace />} />
+          <Route path="/add-shelter" element={<Navigate to="/panel" replace />} />
           <Route path="/shelters" element={<ShelterDirectory />} />
           <Route path="/shelters/:id" element={<ShelterPage profile={profile} getToken={getToken} />} />
           <Route path="/pets" element={<PetDirectory />} />
           <Route path="/pets/:id" element={<PetProfile profile={profile} getToken={getToken} />} />
           <Route path="/sign-in" element={<SignInPage />} />
           <Route path="/sign-up" element={<SignUpPage />} />
-          <Route path="*" element={sessionId ? (profile ? <Dashboard profile={profile} getToken={getToken} /> : accountNotice) : <div className="relative isolate mt-[18px] min-h-[calc(100svh-120px)] overflow-hidden rounded-[28px] bg-[#e3e8fa] shadow-[0_4px_12px_rgba(80,90,120,0.08)]">
+          <Route path="/panel" element={!isLoaded ? accountNotice : sessionId ? (profile ? <Dashboard profile={profile} getToken={getToken} /> : accountNotice) : <Navigate to="/sign-in" replace />} />
+          <Route path="*" element={<div className="relative isolate mt-[18px] min-h-[calc(100svh-120px)] overflow-hidden rounded-[28px] bg-[#e3e8fa] shadow-[0_4px_12px_rgba(80,90,120,0.08)]">
           <div className="absolute inset-x-0 top-0 z-0 aspect-[2/1] bg-[url('./assets/main-screen/tlo2.png')] bg-[length:100%_auto] bg-[position:center_top] bg-no-repeat" />
           <div className="absolute inset-x-0 top-0 z-10 aspect-[2/1] bg-[linear-gradient(to_bottom,rgba(227,232,250,0)_60%,rgba(227,232,250,0.25)_74%,rgba(227,232,250,0.7)_90%,#e3e8fa_100%)]" />
-          <div className="absolute left-1/2 top-[clamp(65px,18vw,420px)] z-20 flex -translate-x-1/2 flex-wrap justify-center gap-[clamp(8px,1.5vw,16px)]">
+          <div className="relative z-20 flex flex-wrap justify-center gap-[clamp(8px,1.5vw,16px)] px-4 pt-[max(72px,27%)]">
             <button className="flex min-h-[clamp(34px,3.5vw,48px)] w-[clamp(120px,14vw,210px)] items-center justify-center rounded-2xl bg-[#7580b6] px-[clamp(8px,1.1vw,14px)] text-center text-[clamp(10px,0.85vw,13px)] font-semibold leading-tight text-white shadow-[0_6px_14px_rgba(103,49,49,0.5)] transition hover:-translate-y-0.5 hover:bg-[#6671a8]">
               <i className="fa-solid fa-paw mr-2 shrink-0 text-[#f2cf69]" />
               Dopasuj zwierzaka
@@ -131,6 +133,7 @@ function App() {
               Przeglądaj zwierzaki
             </Link>
           </div>
+          <UrgentPets />
           </div>} />
         </Routes>
       </section>

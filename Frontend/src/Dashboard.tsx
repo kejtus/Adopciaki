@@ -85,6 +85,20 @@ function PetList({ pets, species, onRemove }: { pets: Pet[]; species: Species[];
 	)
 }
 
+export function UrgentPets() {
+	const { items: pets, error } = useCatalog<Pet[]>('/pets?urgent=true')
+	const { items: species } = useCatalog<Species[]>('/species')
+	return (
+		<section className="relative z-20 mx-auto mt-8 mb-6 grid w-[calc(100%-2rem)] max-w-5xl gap-4 rounded-2xl bg-[#f8f7fb] p-4 text-[#302d4e] sm:px-8" aria-labelledby="urgent-pets">
+			<h1 id="urgent-pets" className="text-2xl font-bold sm:text-3xl">Zwierzęta do pilnej adopcji</h1>
+			{error ? <p role="alert">Nie udało się wczytać zwierząt do pilnej adopcji.</p>
+				: !pets ? <p>Wczytywanie zwierząt…</p>
+				: pets.length ? <PetList pets={pets} species={species ?? []} />
+				: <p>Obecnie nie ma ogłoszeń oznaczonych jako pilne.</p>}
+		</section>
+	)
+}
+
 function PetForm({ shelterId, species, getToken, onSaved }: {
 	shelterId?: number
 	species: Species[]
@@ -269,7 +283,7 @@ function ShelterDetails({ id, profile, getToken }: { id: string; profile?: Profi
 	const canManage = profile?.role === 'ShelterOwner' && shelter?.userId === profile.userId
 	return (
 		<section className={panel}>
-			<Link to={canManage ? '/' : '/shelters'} className="justify-self-start text-sm font-semibold text-[#55448b] hover:underline">
+			<Link to={canManage ? '/panel' : '/shelters'} className="justify-self-start text-sm font-semibold text-[#55448b] hover:underline">
 				{canManage ? 'Mój panel' : 'Wszystkie schroniska'}
 			</Link>
 			{error ? <p role="alert">{error}</p> : !shelter ? <p>Wczytywanie schroniska…</p> : <>

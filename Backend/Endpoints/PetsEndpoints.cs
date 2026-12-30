@@ -15,20 +15,34 @@ public static class PetsEndpoints
     {
         var pets = web.MapGroup("/pets");
 
-        pets.MapGet("/", async (AppDbContext db) => Results.Ok(await db.Pets.Select(pet => new
+        //GET ZWIERZETAS WSZYSTKIE
+        pets.MapGet("/", async (bool? urgent, AppDbContext db) =>
         {
-            pet.PetId, pet.Name, pet.Description, pet.SpeciesId, pet.Age,
-            pet.petStatus, pet.petReservation, pet.UserId, pet.ShelterId,
-            CoverPhotoId = db.PetPhotos.Where(photo => photo.PetId == pet.PetId)
-                .OrderBy(photo => photo.PetPhotoId).Select(photo => (int?)photo.PetPhotoId).FirstOrDefault(),
-        }).ToListAsync()));
+            IQueryable<Pet> query = db.Pets;
+            if (urgent == true)
+            {
+                query = query.Where(pet => pet.IsUrgent && pet.petReservation == petReservations.Avaiable)
+                    .OrderByDescending(pet => pet.PetId)
+                    .Take(4);
+            }
 
+            return Results.Ok(await query.Select(pet => new
+            {
+                pet.PetId, pet.Name, pet.Description, pet.SpeciesId, pet.Age,
+                pet.petStatus, pet.petReservation, pet.UserId, pet.ShelterId,
+                CoverPhotoId = db.PetPhotos.Where(photo => photo.PetId == pet.PetId)
+                    .OrderBy(photo => photo.PetPhotoId).Select(photo => (int?)photo.PetPhotoId).FirstOrDefault(),
+            }).ToListAsync());
+        });
+        
+        //GET ZWIERZETAS O PODANYM ID
         pets.MapGet("/{id:int}", async (int id, AppDbContext db) =>
         {
             var pet = await db.Pets.Where(pet => pet.PetId == id).Select(pet => new
             {
                 pet.PetId, pet.Name, pet.Description, pet.SpeciesId, pet.Age,
                 pet.petStatus, pet.petReservation, pet.UserId, pet.ShelterId,
+                pet.IsUrgent,
                 OwnerId = pet.Shelter == null ? pet.UserId : pet.Shelter.UserId,
                 PhotoIds = db.PetPhotos.Where(photo => photo.PetId == pet.PetId)
                     .OrderBy(photo => photo.PetPhotoId).Select(photo => photo.PetPhotoId).ToList(),
@@ -36,6 +50,7 @@ public static class PetsEndpoints
             return pet is null ? Results.NotFound() : Results.Ok(pet);
         }).WithName(GetPetEndpoint);
 
+        //POST ZWIERZE
         pets.MapPost("/", async (AddPetDTO input, AppDbContext db, HttpContext context) =>
         {
             var owner = await UserEndpoints.GetCurrentUserAsync(db, context);
@@ -69,6 +84,7 @@ public static class PetsEndpoints
             return Results.CreatedAtRoute(GetPetEndpoint, new { id = pet.PetId }, pet);
         }).RequireAuthorization();
 
+        //PUT ZWIERZE
         pets.MapPut("/{id:int}", async (int id, UpdatePetStatusDTO input, AppDbContext db, HttpContext context) =>
         {
             var owner = await UserEndpoints.GetCurrentUserAsync(db, context);
@@ -84,7 +100,7 @@ public static class PetsEndpoints
                 return Results.BadRequest("Nieprawidłowy stan zdrowia zwierzęcia.");
 
             pet.ShelterId = input.ShelterId;
-            pet.Age = input.Age;
+            pet.Age = input.Age;SingleOrDefaultAsync();
             pet.petStatus = status;
 
             await db.SaveChangesAsync();
@@ -111,6 +127,7 @@ public static class PetsEndpoints
             pet.Age = input.Age;
             pet.petStatus = status;
             pet.Description = input.Description?.Trim();
+            if (input.IsUrgent is bool isUrgent) pet.IsUrgent = isUrgent;
             await db.SaveChangesAsync();
             return Results.NoContent();
         }).RequireAuthorization();

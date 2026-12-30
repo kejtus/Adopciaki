@@ -35,6 +35,7 @@ public class Pet
 
     public petStatus petStatus { get; set; }
     public petReservations petReservation { get; set; }
+    public bool IsUrgent { get; set; }
     
 
     public int? UserId { get; set; }

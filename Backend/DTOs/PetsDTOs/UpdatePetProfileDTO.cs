@@ -7,5 +7,6 @@ public record UpdatePetProfileDTO(
     int SpeciesId,
     [Range(1, 100)] int Age,
     string Status,
-    [StringLength(2000)] string? Description
+    [StringLength(2000)] string? Description,
+    bool? IsUrgent = null
 );

@@ -37,6 +37,7 @@ export const healthStatuses = [
 ] as const
 
 export type PetDetails = Pet & {
+	isUrgent: boolean
 	description: string | null
 	ownerId: number | null
 	photoIds: number[]

@@ -63,7 +63,7 @@ function PetProfilePage({ id, profile, getToken }: { id: number; profile?: Profi
 
 	return (
 		<section className="mt-5 grid gap-6 rounded-[28px] border border-[#e4e1ee] bg-[#f8f7fb] p-5 text-[#302d4e] sm:p-8">
-			<Link className="justify-self-start font-semibold text-[#55448b] hover:underline" to={canEdit && pet?.shelterId ? `/shelters/${pet.shelterId}` : canEdit ? '/' : '/pets'}>
+			<Link className="justify-self-start font-semibold text-[#55448b] hover:underline" to={canEdit && pet?.shelterId ? `/shelters/${pet.shelterId}` : canEdit ? '/panel' : '/pets'}>
 				{canEdit ? 'Wróć do zarządzania' : 'Wszystkie zwierzęta'}
 			</Link>
 			{error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{error}</p>}
@@ -101,7 +101,7 @@ function PetProfilePage({ id, profile, getToken }: { id: number; profile?: Profi
 								<p className="text-sm text-[#655f7a]">Właściciel otrzyma Twoje imię i nazwisko oraz dane kontaktowe z profilu.</p>
 							</div>
 							: !profile && <Link className={outlineButton} to="/sign-in">Zaloguj się, aby zarezerwować</Link>)}
-						{notice && <p role="status" className="text-[#38624a]">{notice} <Link className="underline" to="/">Moje rezerwacje</Link></p>}
+						{notice && <p role="status" className="text-[#38624a]">{notice} <Link className="underline" to="/panel">Moje rezerwacje</Link></p>}
 					</div>
 				</div>
 				{canEdit && editing && <div className="grid gap-5">
@@ -117,7 +117,7 @@ function PetEditForm({ pet, species, getToken, onSave }: {
 	pet: PetDetails
 	species: Species[]
 	getToken: GetToken
-	onSave: (patch: Pick<PetDetails, 'name' | 'speciesId' | 'age' | 'description' | 'petStatus'>) => void
+	onSave: (patch: Pick<PetDetails, 'name' | 'speciesId' | 'age' | 'description' | 'petStatus' | 'isUrgent'>) => void
 }) {
 	const [pending, setPending] = useState(false)
 	const [error, setError] = useState('')
@@ -130,6 +130,7 @@ function PetEditForm({ pet, species, getToken, onSave }: {
 			name: String(values.get('name')).trim(), speciesId: Number(values.get('speciesId')),
 			age: Number(values.get('age')), description: String(values.get('description')).trim(),
 			petStatus: values.get('status') as PetDetails['petStatus'],
+			isUrgent: values.has('isUrgent'),
 		}
 		setError('')
 		setSaved(false)
@@ -163,6 +164,10 @@ function PetEditForm({ pet, species, getToken, onSave }: {
 			<label className={labelClass}>Opis<textarea className={`${fieldClass} py-3`} name="description" defaultValue={pet.description ?? ''} rows={5} maxLength={2000}
 				placeholder="Opisz charakter zwierzęcia, jego przyzwyczajenia i potrzeby." /></label>
 			{error && <p role="alert" className="text-red-700">{error}</p>}
+			<label className="flex items-center gap-2 text-sm font-semibold">
+				<input type="checkbox" name="isUrgent" defaultChecked={pet.isUrgent} />
+				Oznacz jako pilną adopcję
+			</label>
 			{saved && <p role="status" className="text-[#38624a]">Profil został zapisany.</p>}
 			<button className={`${buttonClass} justify-self-start`} disabled={pending}>{pending ? 'Zapisywanie…' : 'Zapisz zmiany'}</button>
 		</form>
